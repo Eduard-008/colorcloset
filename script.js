@@ -1,0 +1,267 @@
+// --- DATOS INICIALES DE COLORIMETRÍA ---
+const colorPalettes = {
+  invierno: {
+    nombre: "Invierno",
+    descripcion: "Tonos fríos, limpios y con alto contraste. Favorecen los tonos puros e intensos.",
+    colores: [
+      { nombre: "Negro", hex: "#000000" },
+      { nombre: "Blanco Puro", hex: "#FFFFFF" },
+      { nombre: "Azul Real", hex: "#1D4ED8" },
+      { nombre: "Rojo Rubí", hex: "#BE123C" },
+      { nombre: "Esmeralda", hex: "#047857" }
+    ],
+    looks: [
+      {
+        titulo: "Look Contraste Alto",
+        desc: "Pantalón sastre negro con blazer blanco brillante y top azul zafiro.",
+        img: "[images.unsplash.com](https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&auto=format&fit=crop)"
+      },
+      {
+        titulo: "Monocromático Intenso",
+        desc: "Traje completo en azul noche con camisa blanca de cuello marcado.",
+        img: "[images.unsplash.com](https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=500&auto=format&fit=crop)"
+      }
+    ]
+  },
+  verano: {
+    nombre: "Verano",
+    descripcion: "Tonos fríos, suaves y empolvados. Los pasteles y grises perla son tus mejores aliados.",
+    colores: [
+      { nombre: "Gris Perla", hex: "#9CA3AF" },
+      { nombre: "Rosa Palo", hex: "#F472B6" },
+      { nombre: "Lavanda", hex: "#C084FC" },
+      { nombre: "Azul Cielo", hex: "#7DD3FC" },
+      { nombre: "Verde Salvia", hex: "#86EFAC" }
+    ],
+    looks: [
+      {
+        titulo: "Casual Pastel",
+        desc: "Suéter tejido lavanda con jeans celestes desgastados y zapatillas blancas.",
+        img: "[images.unsplash.com](https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=500&auto=format&fit=crop)"
+      }
+    ]
+  },
+  otono: {
+    nombre: "Otoño",
+    descripcion: "Tonos cálidos, terrosos y dorados. Transmiten calidez, profundidad y elegancia rústica.",
+    colores: [
+      { nombre: "Terracota", hex: "#C2410C" },
+      { nombre: "Mostaza", hex: "#D97706" },
+      { nombre: "Verde Oliva", hex: "#4D7C0F" },
+      { nombre: "Marrón Chocolate", hex: "#451A03" },
+      { nombre: "Beige Cálido", hex: "#D7C4B7" }
+    ],
+    looks: [
+      {
+        titulo: "Estilo Tierra Cálido",
+        desc: "Trench coat camel sobre suéter terracota y pantalón oliva oscuro.",
+        img: "[images.unsplash.com](https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500&auto=format&fit=crop)"
+      }
+    ]
+  },
+  primavera: {
+    nombre: "Primavera",
+    descripcion: "Colores cálidos, luminosos y alegres. Amarillos dorados, corales y turquesas.",
+    colores: [
+      { nombre: "Coral", hex: "#FB7185" },
+      { nombre: "Turquesa", hex: "#2DD4BF" },
+      { nombre: "Amarillo Melocotón", hex: "#FCD34D" },
+      { nombre: "Verde Manzana", hex: "#4ADE80" },
+      { nombre: "Marfil", hex: "#FEF3C7" }
+    ],
+    looks: [
+      {
+        titulo: "Vibrante de Día",
+        desc: "Vestido midi coral combinado con accesorios de yute y chaqueta denim clara.",
+        img: "[images.unsplash.com](https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&auto=format&fit=crop)"
+      }
+    ]
+  }
+};
+
+// --- PRENDAS POR DEFECTO PARA EL ARMARIO ---
+let closet = JSON.parse(localStorage.getItem("closet_items")) || [
+  { id: 1, name: "Camisa Blanca Lino", category: "superior", color: "#ffffff", img: "[images.unsplash.com](https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=300&auto=format&fit=crop)" },
+  { id: 2, name: "Pantalón Chino Beige", category: "inferior", color: "#d2b48c", img: "[images.unsplash.com](https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=300&auto=format&fit=crop)" },
+  { id: 3, name: "Zapatillas Blancas", category: "calzado", color: "#ffffff", img: "[images.unsplash.com](https://images.unsplash.com/photo-1549298916-b41d501d3772?w=300&auto=format&fit=crop)" },
+  { id: 4, name: "Chaqueta Cuero Negra", category: "superior", color: "#000000", img: "[images.unsplash.com](https://images.unsplash.com/photo-1520975954732-35dd22299614?w=300&auto=format&fit=crop)" }
+];
+
+// --- GESTIÓN DE NAVEGACIÓN ENTRE PESTAÑAS ---
+const navButtons = document.querySelectorAll(".nav-btn");
+const tabContents = document.querySelectorAll(".tab-content");
+
+navButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    navButtons.forEach((b) => b.classList.remove("active"));
+    tabContents.forEach((tab) => tab.classList.remove("active"));
+
+    btn.classList.add("active");
+    const target = btn.getAttribute("data-tab");
+    document.getElementById(target).classList.add("active");
+  });
+});
+
+// --- RENDERIZADO DE COLORIMETRÍA ---
+const seasonSelect = document.getElementById("seasonSelect");
+const paletteTitle = document.getElementById("paletteTitle");
+const paletteDesc = document.getElementById("paletteDesc");
+const swatchesContainer = document.getElementById("swatchesContainer");
+const inspirationGrid = document.getElementById("inspirationGrid");
+
+function renderColorimetry(seasonKey) {
+  const data = colorPalettes[seasonKey];
+  if (!data) return;
+
+  paletteTitle.textContent = data.nombre;
+  paletteDesc.textContent = data.descripcion;
+
+  // Swatches
+  swatchesContainer.innerHTML = data.colores
+    .map(
+      (c) => `
+      <div class="swatch-item">
+        <div class="swatch" style="background-color: ${c.hex};"></div>
+        <span class="swatch-label">${c.nombre}</span>
+      </div>
+    `
+    )
+    .join("");
+
+  // Inspiración
+  inspirationGrid.innerHTML = data.looks
+    .map(
+      (l) => `
+      <div class="look-card">
+        <img src="${l.img}" alt="${l.titulo}" onerror="this.src='[via.placeholder.com](https://via.placeholder.com/300x200?text=Look)'" />
+        <h4>${l.titulo}</h4>
+        <p style="font-size: 0.85rem; color: #6b7280; margin-top: 0.3rem;">${l.desc}</p>
+      </div>
+    `
+    )
+    .join("");
+}
+
+seasonSelect.addEventListener("change", (e) => renderColorimetry(e.target.value));
+
+// --- GESTIÓN DEL ARMARIO VIRTUAL ---
+const clothForm = document.getElementById("clothForm");
+const closetGrid = document.getElementById("closetGrid");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+function saveCloset() {
+  localStorage.setItem("closet_items", JSON.stringify(closet));
+}
+
+function renderCloset(filter = "todos") {
+  const filtered = filter === "todos" ? closet : closet.filter((item) => item.category === filter);
+
+  if (filtered.length === 0) {
+    closetGrid.innerHTML = `<p style="grid-column: 1/-1; color:#9ca3af;">No hay prendas en esta categoría.</p>`;
+    return;
+  }
+
+  closetGrid.innerHTML = filtered
+    .map(
+      (item) => `
+      <div class="cloth-card">
+        <img class="cloth-img" src="${item.img || '[via.placeholder.com](https://via.placeholder.com/200?text=Prenda)'}" alt="${item.name}" onerror="this.src='[via.placeholder.com](https://via.placeholder.com/200?text=Prenda)'" />
+        <strong>${item.name}</strong>
+        <span style="font-size:0.8rem; text-transform:capitalize; color:#6b7280;">
+          <span class="cloth-color-tag" style="background-color: ${item.color};"></span> ${item.category}
+        </span>
+        <button class="delete-btn" onclick="deleteCloth(${item.id})">Eliminar</button>
+      </div>
+    `
+    )
+    .join("");
+}
+
+clothForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("clothName").value.trim();
+  const category = document.getElementById("clothCategory").value;
+  const color = document.getElementById("clothColor").value;
+  const img = document.getElementById("clothImage").value.trim();
+
+  const newCloth = {
+    id: Date.now(),
+    name,
+    category,
+    color,
+    img: img || "[images.unsplash.com](https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=300&auto=format&fit=crop)"
+  };
+
+  closet.push(newCloth);
+  saveCloset();
+  renderCloset();
+  clothForm.reset();
+});
+
+window.deleteCloth = function (id) {
+  closet = closet.filter((c) => c.id !== id);
+  saveCloset();
+  renderCloset();
+};
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    filterButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderCloset(btn.getAttribute("data-filter"));
+  });
+});
+
+// --- GENERADOR DE OUTFITS ---
+const generateOutfitBtn = document.getElementById("generateOutfitBtn");
+const outfitDisplay = document.getElementById("outfitDisplay");
+
+generateOutfitBtn.addEventListener("click", () => {
+  const tops = closet.filter((c) => c.category === "superior");
+  const bottoms = closet.filter((c) => c.category === "inferior");
+  const shoes = closet.filter((c) => c.category === "calzado");
+
+  if (tops.length === 0 || bottoms.length === 0) {
+    outfitDisplay.innerHTML = `
+      <div class="empty-state">
+        <p>⚠️ Necesitas al menos una prenda <strong>Superior</strong> y una <strong>Inferior</strong> en tu armario para generar un outfit.</p>
+      </div>`;
+    return;
+  }
+
+  const randomTop = tops[Math.floor(Math.random() * tops.length)];
+  const randomBottom = bottoms[Math.floor(Math.random() * bottoms.length)];
+  const randomShoe = shoes.length > 0 ? shoes[Math.floor(Math.random() * shoes.length)] : null;
+
+  outfitDisplay.innerHTML = `
+    <div class="cloth-card">
+      <small style="color:#d97706; font-weight:700;">PARTE SUPERIOR</small>
+      <img class="cloth-img" src="${randomTop.img}" alt="${randomTop.name}" />
+      <strong>${randomTop.name}</strong>
+      <span style="font-size:0.8rem;"><span class="cloth-color-tag" style="background:${randomTop.color}"></span> Color base</span>
+    </div>
+
+    <div class="cloth-card">
+      <small style="color:#d97706; font-weight:700;">PARTE INFERIOR</small>
+      <img class="cloth-img" src="${randomBottom.img}" alt="${randomBottom.name}" />
+      <strong>${randomBottom.name}</strong>
+      <span style="font-size:0.8rem;"><span class="cloth-color-tag" style="background:${randomBottom.color}"></span> Color base</span>
+    </div>
+
+    ${
+      randomShoe
+        ? `
+      <div class="cloth-card">
+        <small style="color:#d97706; font-weight:700;">CALZADO</small>
+        <img class="cloth-img" src="${randomShoe.img}" alt="${randomShoe.name}" />
+        <strong>${randomShoe.name}</strong>
+        <span style="font-size:0.8rem;"><span class="cloth-color-tag" style="background:${randomShoe.color}"></span> Color base</span>
+      </div>`
+        : ""
+    }
+  `;
+});
+
+// --- INICIALIZACIÓN ---
+renderColorimetry("invierno");
+renderCloset();

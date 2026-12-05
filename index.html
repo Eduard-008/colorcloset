@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraStyle - Moda, Colorimetría y Armario Virtual</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap)" rel="stylesheet" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">✨ AuraStyle</div>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-tab="colorimetria">Colorimetría</button>
+      <button class="nav-btn" data-tab="armario">Mi Armario</button>
+      <button class="nav-btn" data-tab="outfits">Ideas de Outfits</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- SECCIÓN 1: COLORIMETRÍA -->
+    <section id="colorimetria" class="tab-content active">
+      <div class="section-header">
+        <h1>Asesoría de Colorimetría</h1>
+        <p>Descubre qué tonos potencian tu estilo y cómo combinarlos como un experto.</p>
+      </div>
+
+      <!-- Selector de Estación -->
+      <div class="selector-box">
+        <label for="seasonSelect">Selecciona tu estación o tono:</label>
+        <select id="seasonSelect">
+          <option value="invierno">Invierno (Tonos fríos e intensos)</option>
+          <option value="verano">Verano (Tonos fríos y suaves/pasteles)</option>
+          <option value="otono">Otoño (Tonos cálidos, tierra y dorados)</option>
+          <option value="primavera">Primavera (Tonos cálidos, luminosos y vivos)</option>
+        </select>
+      </div>
+
+      <!-- Detalle de la Estación -->
+      <div id="paletteDisplay" class="palette-card">
+        <h3 id="paletteTitle">Invierno</h3>
+        <p id="paletteDesc">Te favorecen los contrastes altos, el negro puro, blanco brillante, azul marino, rojo rubí y esmeralda.</p>
+        <div class="color-swatches" id="swatchesContainer"></div>
+      </div>
+
+      <!-- Reglas de combinación -->
+      <h2 class="subheading">Técnicas de Combinación de Colores</h2>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <h4>Monocromático</h4>
+          <p>Usa diferentes intensidades del mismo color para un look elegante y estilizador.</p>
+          <div class="rule-preview mono-preview"></div>
+        </div>
+        <div class="rule-card">
+          <h4>Complementario</h4>
+          <p>Colores opuestos en la rueda (ej. azul y naranja o beige y terracota) para alto impacto.</p>
+          <div class="rule-preview comp-preview"></div>
+        </div>
+        <div class="rule-card">
+          <h4>Neutro + Acento</h4>
+          <p>Base neutra (negro, gris o beige) con un accesorio o prenda en color vibrante.</p>
+          <div class="rule-preview accent-preview"></div>
+        </div>
+      </div>
+
+      <!-- Galería de Ejemplos -->
+      <h2 class="subheading">Inspiración de Looks</h2>
+      <div class="inspiration-grid" id="inspirationGrid"></div>
+    </section>
+
+    <!-- SECCIÓN 2: ARMARIO VIRTUAL -->
+    <section id="armario" class="tab-content">
+      <div class="section-header">
+        <h1>Mi Armario Virtual</h1>
+        <p>Añade y organiza tus prendas reales para crear combinaciones al instante.</p>
+      </div>
+
+      <!-- Formulario para agregar prenda -->
+      <form id="clothForm" class="cloth-form">
+        <div class="form-group">
+          <label for="clothName">Nombre de la prenda</label>
+          <input type="text" id="clothName" placeholder="Ej. Camisa lino blanca" required />
+        </div>
+
+        <div class="form-group">
+          <label for="clothCategory">Categoría</label>
+          <select id="clothCategory" required>
+            <option value="superior">Parte Superior (Camisas, tops, chaquetas)</option>
+            <option value="inferior">Parte Inferior (Pantalones, faldas, shorts)</option>
+            <option value="calzado">Calzado (Zapatillas, botas, mocasines)</option>
+            <option value="accesorio">Accesorio (Bolsos, gorros, bufandas)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="clothColor">Color dominante</label>
+          <input type="color" id="clothColor" value="#1a1a1a" />
+        </div>
+
+        <div class="form-group">
+          <label for="clothImage">URL de imagen (opcional)</label>
+          <input type="url" id="clothImage" placeholder="[ejemplo.com](https://ejemplo.com/foto.jpg)" />
+        </div>
+
+        <button type="submit" class="primary-btn">Agregar al Armario</button>
+      </form>
+
+      <!-- Filtros del armario -->
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="todos">Todos</button>
+        <button class="filter-btn" data-filter="superior">Superiores</button>
+        <button class="filter-btn" data-filter="inferior">Inferiores</button>
+        <button class="filter-btn" data-filter="calzado">Calzado</button>
+        <button class="filter-btn" data-filter="accesorio">Accesorios</button>
+      </div>
+
+      <!-- Lista de prendas -->
+      <div class="closet-grid" id="closetGrid"></div>
+    </section>
+
+    <!-- SECCIÓN 3: IDEAS DE OUTFITS -->
+    <section id="outfits" class="tab-content">
+      <div class="section-header">
+        <h1>Generador de Outfits</h1>
+        <p>Crea conjuntos inteligentes usando la ropa que tienes en tu armario.</p>
+      </div>
+
+      <div class="outfit-actions">
+        <button id="generateOutfitBtn" class="primary-btn">✨ Generar Outfit Aleatorio</button>
+      </div>
+
+      <div class="outfit-display" id="outfitDisplay">
+        <p class="empty-state">Agrega prendas a tu armario y presiona "Generar Outfit" para ver sugerencias.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
