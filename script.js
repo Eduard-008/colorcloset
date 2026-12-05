@@ -14,7 +14,7 @@ const colorPalettes = {
       {
         titulo: "Look Contraste Alto",
         desc: "Pantalón sastre negro con blazer blanco brillante y top azul zafiro.",
-        img: "[images.unsplash.com](https://i.pinimg.com/originals/09/1f/db/091fdbccae7a3409c7e161c7d8782a29.jpg)"
+        img: "[images.unsplash.com](https://d1fufvy4xao6k9.cloudfront.net/looks/1177/gasges.jpg)"
       },
       {
         titulo: "Monocromático Intenso",
