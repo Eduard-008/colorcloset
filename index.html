@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColorCloset · colorimetría y armario virtual</title>
+<style>
+  :root {
+    --bg: #faf6f1; --card: #ffffff; --ink: #1f1b16; --muted: #6f655a;
+    --line: #e7ddd0; --accent: #b5446e; --accent-soft: #f6e3ea;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; margin: 0 0 .4em; }
+  header { position: sticky; top: 0; z-index: 10; background: rgba(250,246,241,.94);
+           backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex;
+         align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .logo { font-family: Georgia, serif; font-size: 1.35rem; font-weight: 700; }
+  .logo span { color: var(--accent); }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { border: 0; background: transparent; padding: 8px 14px; border-radius: 999px;
+               font: inherit; color: var(--muted); cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  section[hidden] { display: none; }
+  .lead { color: var(--muted); max-width: 60ch; }
+  .hero { padding: 28px 0 8px; }
+  .hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; }
+  .grid { display: grid; gap: 16px; }
+  .grid.cols3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid.items { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .btn { border: 0; background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 999px;
+         font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.small { padding: 6px 12px; font-size: .85rem; }
+  .btn:focus-visible, nav button:focus-visible, .sw:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
+                  font: inherit; background: #fff; color: var(--ink); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  .row > div { flex: 1 1 160px; }
+  .swatch { display: inline-block; width: 22px; height: 22px; border-radius: 50%;
+            border: 1px solid rgba(0,0,0,.2); vertical-align: middle; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px;
+          padding: 2px 10px; font-size: .78rem; font-weight: 600; }
+  .wheel-wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; margin: 16px 0 24px; }
+  .wheel path { cursor: pointer; stroke: var(--bg); stroke-width: 3; transition: transform .15s; transform-origin: 150px 150px; }
+  .wheel path:hover, .wheel path:focus-visible { transform: scale(1.04); outline: none; }
+  .wheel path.sel { stroke: var(--ink); stroke-width: 4; }
+  .neutros { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .sw { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+  .sw.sel { border-color: var(--ink); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+  .combo { display: flex; gap: 16px; align-items: center; }
+  .combo svg { flex: 0 0 76px; width: 76px; height: 152px; }
+  .tile { text-align: center; }
+  .tile .pic { aspect-ratio: 1; border-radius: 10px; background: #f3ede4; display: grid; place-items: center; overflow: hidden; }
+  .tile .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .tile .pic svg { width: 70%; height: 70%; }
+  .tile p { margin: 6px 0 0; font-size: .85rem; }
+  .tile small { color: var(--muted); }
+  .outfit .pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; border: 1px dashed var(--line); border-radius: var(--radius); }
+  .aviso { background: var(--accent-soft); color: #7a2447; padding: 10px 14px; border-radius: 10px; margin: 12px 0; }
+  .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+  .toolbar > div { flex: 1 1 150px; max-width: 220px; }
+  details.card { margin-bottom: 16px; }
+  summary { cursor: pointer; font-weight: 600; }
+  @media (max-width: 520px) { .combo { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">Color<span>Closet</span></div>
+    <nav role="tablist" aria-label="Secciones">
+      <button role="tab" data-tab="inicio" aria-selected="true">Inicio</button>
+      <button role="tab" data-tab="colorimetria" aria-selected="false">Colorimetría</button>
+      <button role="tab" data-tab="armario" aria-selected="false">Mi armario</button>
+      <button role="tab" data-tab="outfits" aria-selected="false">Outfits</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section id="tab-inicio">
+    <div class="hero">
+      <h1>Combina tu ropa con confianza</h1>
+      <p class="lead">Aprende qué colores van bien juntos, guarda tus prendas en un armario virtual y
+        recibe ideas de outfits listas para usar.</p>
+      <p><button class="btn" data-go="colorimetria">Explorar colorimetría</button>
+         <button class="btn ghost" data-go="armario">Armar mi armario</button></p>
+    </div>
+    <div class="grid cols3">
+      <div class="card"><h3>1. Colorimetría</h3><p>Toca un color de la rueda y ve cuáles combinan, con ejemplos dibujados.</p></div>
+      <div class="card"><h3>2. Mi armario</h3><p>Sube tus prendas con foto, color, tipo y ocasión. Se guardan en tu navegador.</p></div>
+      <div class="card"><h3>3. Outfits</h3><p>Elige la ocasión y recibe combinaciones armadas con tu propia ropa.</p></div>
+    </div>
+  </section>
+
+  <!-- COLORIMETRÍA -->
+  <section id="tab-colorimetria" hidden>
+    <h2>Colorimetría</h2>
+    <p class="lead">Elige un color en la rueda o entre los neutros para ver qué combina con él y cómo armar la prenda.</p>
+    <div class="wheel-wrap">
+      <div>
+        <div id="wheel" class="wheel"></div>
+        <div class="neutros" id="neutros" aria-label="Colores neutros"></div>
+      </div>
+      <p class="lead" id="wheel-hint">Toca un color para empezar.</p>
+    </div>
+    <div id="combos" class="grid cols3"></div>
+  </section>
+
+  <!-- ARMARIO -->
+  <section id="tab-armario" hidden>
+    <h2>Mi armario</h2>
+    <p class="lead">Tus prendas se guardan solo en este navegador. No se suben a ningún servidor.</p>
+    <details class="card" id="form-wrap" open>
+      <summary>Agregar prenda</summary>
+      <form id="form-prenda" style="margin-top:12px">
+        <div class="row">
+          <div><label for="f-nombre">Nombre</label><input id="f-nombre" required maxlength="40" placeholder="Camiseta blanca básica"></div>
+          <div><label for="f-tipo">Tipo</label><select id="f-tipo"></select></div>
+          <div><label for="f-color">Color</label><select id="f-color"></select></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div><label for="f-ocasion">Ocasión</label><select id="f-ocasion"></select></div>
+          <div><label for="f-temporada">Temporada</label><select id="f-temporada"></select></div>
+          <div><label for="f-foto">Foto (opcional)</label><input id="f-foto" type="file" accept="image/*"></div>
+        </div>
+        <p><button class="btn" type="submit">Guardar prenda</button></p>
+      </form>
+    </details>
+    <div class="toolbar">
+      <div><label for="flt-tipo">Filtrar por tipo</label><select id="flt-tipo"></select></div>
+      <div><label for="flt-color">Filtrar por color</label><select id="flt-color"></select></div>
+    </div>
+    <div id="armario-lista" class="grid items"></div>
+  </section>
+
+  <!-- OUTFITS -->
+  <section id="tab-outfits" hidden>
+    <h2>Outfits</h2>
+    <p class="lead">Se arman con las prendas de tu armario usando las reglas de colorimetría.</p>
+    <div class="toolbar">
+      <div><label for="o-ocasion">Ocasión</label><select id="o-ocasion"></select></div>
+      <div><label for="o-temporada">Temporada</label><select id="o-temporada"></select></div>
+      <div style="align-self:end"><button class="btn" id="btn-outfits">Sugerir outfits</button></div>
+    </div>
+    <div id="outfits-aviso"></div>
+    <div id="outfits-lista" class="grid cols3"></div>
+    <h3 style="margin-top:32px">Mis favoritos</h3>
+    <div id="favoritos" class="grid cols3"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const TIPOS = {camiseta: "Camiseta", pantalon: "Pantalón", falda: "Falda", vestido: "Vestido", chaqueta: "Chaqueta", zapatos: "Zapatos"};
+const OCASIONES = {cualquiera: "Cualquiera", casual: "Casual", trabajo: "Trabajo", fiesta: "Fiesta"};
+const TEMPORADAS = {todo: "Todo el año", calor: "Calor", frio: "Frío"};
+const HEX = /^#[0-9a-f]{6}$/i;
+
+let COLORES = [];      // rueda + neutros
+let RUEDA = [];
+let NEUTROS = [];
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+let armario = leer("cc_armario");
+let favoritos = leer("cc_favoritos");
+
+const $ = (s) => document.querySelector(s);
+function el(tag, props = {}, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const h of hijos) e.append(h);
+  return e;
+}
+const color = (id) => COLORES.find((c) => c.id === id);
+const seguro = (hex) => (HEX.test(hex) ? hex : "#cccccc");
+
+/* ---------------- dibujos de prendas (SVG) ---------------- */
+const FORMAS = {
+  camiseta: "M30 15 L42 10 Q50 18 58 10 L70 15 L88 32 L78 42 L70 36 L70 88 L30 88 L30 36 L22 42 L12 32 Z",
+  pantalon: "M28 10 H72 L76 92 H54 L50 40 L46 92 H24 Z",
+  falda: "M32 12 H68 L88 88 H12 Z",
+  vestido: "M38 8 L44 8 Q50 18 56 8 L62 8 L66 34 L90 90 H10 L34 34 Z",
+  chaqueta: "M30 14 L42 10 L50 22 L58 10 L70 14 L90 34 L80 46 L72 40 L72 90 H54 L50 30 L46 90 H28 L28 40 L20 46 L10 34 Z",
+  zapatos: "M10 60 L40 60 L48 48 Q60 52 90 62 Q96 64 94 72 L10 72 Z",
+};
+const forma = (tipo, hex, extra = "") =>
+  `<path d="${FORMAS[tipo]}" fill="${seguro(hex)}" stroke="rgba(0,0,0,.35)" stroke-width="1.5" stroke-linejoin="round" ${extra}/>`;
+const prendaSVG = (tipo, hex) => `<svg viewBox="0 0 100 100" aria-hidden="true">${forma(tipo, hex)}</svg>`;
+function figuraSVG(o) {
+  return `<svg viewBox="0 0 100 190" role="img" aria-label="Ejemplo de outfit">
+    <g transform="translate(0,62)">${forma("pantalon", o.abajo)}</g>
+    <g transform="translate(0,0)">${forma("camiseta", o.arriba)}</g>
+    <g transform="translate(10,118) scale(.8)">${forma("zapatos", o.zapatos)}</g></svg>`;
+}
+
+/* ---------------- navegación ---------------- */
+function ir(tab) {
+  document.querySelectorAll("main > section").forEach((s) => (s.hidden = s.id !== "tab-" + tab));
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  if (tab === "armario") pintarArmario();
+  if (tab === "outfits") pintarFavoritos();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => ir(b.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => ir(b.dataset.go)));
+
+/* ---------------- selects ---------------- */
+function llenar(sel, opciones, vacio) {
+  sel.replaceChildren();
+  if (vacio) sel.append(el("option", { value: "" }, vacio));
+  for (const [v, t] of opciones) sel.append(el("option", { value: v }, t));
+}
+
+/* ---------------- colorimetría ---------------- */
+function pintarRueda() {
+  const cx = 150, cy = 150, R = 140, r = 52;
+  const pt = (ang, rad) => [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
+  let paths = "";
+  RUEDA.forEach((c, i) => {
+    const a0 = ((i * 30 - 105) * Math.PI) / 180, a1 = ((i * 30 - 75) * Math.PI) / 180;
+    const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r), [x3, y3] = pt(a0, r);
+    paths += `<path tabindex="0" role="button" aria-label="${c.nombre}" data-id="${c.id}" fill="${seguro(c.hex)}"
+      d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${r} ${r} 0 0 0 ${x3} ${y3} Z"><title>${c.nombre}</title></path>`;
+  });
+  $("#wheel").innerHTML = `<svg viewBox="0 0 300 300" width="300" height="300" style="max-width:100%;height:auto" role="group" aria-label="Rueda de color">${paths}</svg>`;
+  $("#wheel").querySelectorAll("path").forEach((p) => {
+    p.addEventListener("click", () => elegirColor(p.dataset.id));
+    p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegirColor(p.dataset.id); } });
+  });
+  const n = $("#neutros");
+  n.replaceChildren();
+  NEUTROS.forEach((c) => n.append(el("button", { class: "sw", type: "button", title: c.nombre, "aria-label": c.nombre,
+    "data-id": c.id, style: `background:${seguro(c.hex)}`, onclick: () => elegirColor(c.id) })));
+}
+
+async function elegirColor(id) {
+  document.querySelectorAll("#wheel path, #neutros .sw").forEach((e) => e.classList.toggle("sel", e.dataset.id === id));
+  const cont = $("#combos");
+  cont.replaceChildren(el("p", { class: "lead" }, "Cargando..."));
+  try {
+    const r = await fetch("/api/combinaciones/" + encodeURIComponent(id));
+    if (!r.ok) throw new Error();
+    const datos = await r.json();
+    $("#wheel-hint").textContent = "Combinaciones para " + datos.base.nombre.toLowerCase() + ":";
+    cont.replaceChildren(...datos.combinaciones.map(tarjetaCombo));
+  } catch {
+    cont.replaceChildren(el("div", { class: "aviso" }, "No se pudieron cargar las combinaciones. Intenta de nuevo."));
+  }
+}
+
+function tarjetaCombo(c) {
+  const fig = el("div"); fig.innerHTML = figuraSVG(c.outfit);
+  const sw = el("div", { class: "chips" });
+  c.colores.forEach((k) => sw.append(el("span", { class: "chip", style: "display:inline-flex;gap:6px;align-items:center" },
+    el("span", { class: "swatch", style: `background:${seguro(k.hex)};width:14px;height:14px` }), k.nombre)));
+  return el("article", { class: "card" }, el("h3", {}, c.regla),
+    el("div", { class: "combo" }, fig.firstElementChild,
+      el("div", {}, el("p", { style: "margin:0 0 8px" }, c.descripcion), sw,
+        el("p", { style: "margin:10px 0 0;font-size:.9rem" }, el("strong", {}, "Prendas: "), c.prendas))));
+}
+
+/* ---------------- armario ---------------- */
+function tile(p, pie) {
+  const pic = el("div", { class: "pic" });
+  if (p.foto && p.foto.startsWith("data:image/")) pic.append(el("img", { src: p.foto, alt: p.nombre }));
+  else pic.innerHTML = prendaSVG(p.tipo, color(p.color)?.hex);
+  const t = el("div", { class: "tile" }, pic, el("p", {}, p.nombre));
+  if (pie) t.append(pie);
+  return t;
+}
+
+function pintarArmario() {
+  const ft = $("#flt-tipo").value, fc = $("#flt-color").value;
+  const lista = armario.filter((p) => (!ft || p.tipo === ft) && (!fc || p.color === fc));
+  const cont = $("#armario-lista");
+  if (!armario.length) { cont.replaceChildren(el("div", { class: "empty", style: "grid-column:1/-1" }, "Tu armario está vacío. Agrega tu primera prenda arriba.")); return; }
+  if (!lista.length) { cont.replaceChildren(el("div", { class: "empty", style: "grid-column:1/-1" }, "Ninguna prenda coincide con los filtros.")); return; }
+  cont.replaceChildren(...lista.map((p) => {
+    const info = el("small", {}, `${TIPOS[p.tipo]} · ${color(p.color)?.nombre ?? ""} · ${OCASIONES[p.ocasion] ?? ""}`);
+    const borrar = el("button", { class: "btn ghost small", type: "button", style: "margin-top:6px",
+      onclick: () => { armario = armario.filter((x) => x.id !== p.id); guardar("cc_armario", armario); pintarArmario(); } }, "Eliminar");
+    return el("div", { class: "card" }, tile(p, el("div", {}, info, el("br"), borrar)));
+  }));
+}
+
+function reducirFoto(archivo) {
+  return new Promise((ok, fallo) => {
+    const img = new Image(), url = URL.createObjectURL(archivo);
+    img.onload = () => {
+      const s = Math.min(1, 320 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => fallo(new Error("imagen"));
+    img.src = url;
+  });
+}
+
+$("#form-prenda").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nombre = $("#f-nombre").value.trim();
+  if (!nombre) return;
+  const prenda = {
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+    nombre, tipo: $("#f-tipo").value, color: $("#f-color").value,
+    ocasion: $("#f-ocasion").value, temporada: $("#f-temporada").value, foto: "",
+  };
+  const archivo = $("#f-foto").files[0];
+  if (archivo) { try { prenda.foto = await reducirFoto(archivo); } catch { alert("No se pudo leer la foto. La prenda se guardará sin foto."); } }
+  armario.push(prenda);
+  if (!guardar("cc_armario", armario)) {
+    armario.pop();
+    alert("No hay espacio para guardar más fotos en este navegador. Prueba sin foto o elimina prendas.");
+    return;
+  }
+  e.target.reset();
+  pintarArmario();
+});
+["#flt-tipo", "#flt-color"].forEach((s) => $(s).addEventListener("change", pintarArmario));
+
+/* ---------------- outfits ---------------- */
+function tarjetaOutfit(o, guardado) {
+  const prendas = o.prendas.map((id) => armario.find((p) => p.id === id)).filter(Boolean);
+  const chips = el("div", { class: "chips" }, ...o.reglas.map((r) => el("span", { class: "chip" }, r)));
+  const btn = guardado
+    ? el("button", { class: "btn ghost small", type: "button", onclick: () => { favoritos = favoritos.filter((f) => f.k !== o.k); guardar("cc_favoritos", favoritos); pintarFavoritos(); } }, "Quitar de favoritos")
+    : el("button", { class: "btn small", type: "button", onclick: (ev) => {
+        const k = o.prendas.slice().sort().join("|");
+        if (!favoritos.some((f) => f.k === k)) { favoritos.push({ k, prendas: o.prendas, reglas: o.reglas }); guardar("cc_favoritos", favoritos); }
+        ev.target.textContent = "Guardado ✓"; ev.target.disabled = true; pintarFavoritos();
+      } }, "Guardar en favoritos");
+  return el("article", { class: "card outfit" }, el("div", { class: "pieces" }, ...prendas.map((p) => tile(p, el("small", {}, TIPOS[p.tipo])))),
+    chips, el("p", { style: "margin:12px 0 0" }, btn));
+}
+
+function pintarFavoritos() {
+  favoritos = favoritos.filter((f) => f.prendas.every((id) => armario.some((p) => p.id === id)));
+  guardar("cc_favoritos", favoritos);
+  const cont = $("#favoritos");
+  if (!favoritos.length) { cont.replaceChildren(el("div", { class: "empty", style: "grid-column:1/-1" }, "Aún no guardas outfits.")); return; }
+  cont.replaceChildren(...favoritos.map((f) => tarjetaOutfit(f, true)));
+}
+
+$("#btn-outfits").addEventListener("click", async () => {
+  const aviso = $("#outfits-aviso"), lista = $("#outfits-lista");
+  aviso.replaceChildren(); lista.replaceChildren();
+  if (!armario.length) { aviso.append(el("div", { class: "aviso" }, "Primero agrega prendas en la pestaña Mi armario.")); return; }
+  try {
+    const r = await fetch("/api/outfits", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prendas: armario.map(({ id, tipo, color, ocasion, temporada }) => ({ id, tipo, color, ocasion, temporada })),
+        ocasion: $("#o-ocasion").value, temporada: $("#o-temporada").value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Error");
+    if (d.aviso) aviso.append(el("div", { class: "aviso" }, d.aviso));
+    d.outfits.forEach((o) => { o.k = o.prendas.slice().sort().join("|"); lista.append(tarjetaOutfit(o, false)); });
+  } catch (err) {
+    aviso.append(el("div", { class: "aviso" }, "No se pudieron generar los outfits. Intenta de nuevo."));
+  }
+});
+
+/* ---------------- arranque ---------------- */
+(async function iniciar() {
+  const r = await fetch("/api/colores");
+  const d = await r.json();
+  RUEDA = d.rueda; NEUTROS = d.neutros; COLORES = [...RUEDA, ...NEUTROS];
+  const opColores = COLORES.map((c) => [c.id, c.nombre]);
+  llenar($("#f-tipo"), Object.entries(TIPOS));
+  llenar($("#f-color"), opColores);
+  llenar($("#f-ocasion"), Object.entries(OCASIONES));
+  llenar($("#f-temporada"), Object.entries(TEMPORADAS));
+  llenar($("#flt-tipo"), Object.entries(TIPOS), "Todos");
+  llenar($("#flt-color"), opColores, "Todos");
+  llenar($("#o-ocasion"), Object.entries(OCASIONES));
+  llenar($("#o-temporada"), Object.entries(TEMPORADAS));
+  pintarRueda();
+  pintarArmario();
+  pintarFavoritos();
+})();
+</script>
+</body>
+</html>
