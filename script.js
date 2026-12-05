@@ -502,7 +502,7 @@ function saveOutfitsStorage() {
 function updateWardrobeBadge() {
   const badge = document.getElementById("wardrobe-count-badge");
   if (badge) {
-    badge.textContent = ${state.wardrobe.length} prendas;
+    badge.textContent = `${state.wardrobe.length} prendas`;
   }
 }
 
@@ -543,7 +543,7 @@ function switchTab(tabId) {
   });
 
   document.querySelectorAll(".tab-panel").forEach((panel) => {
-    panel.classList.toggle("active", panel.id === tab-${tabId});
+    panel.classList.toggle("active", panel.id === `tab-${tabId}`);
   });
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -585,7 +585,7 @@ function renderFeaturedCapsules() {
         <img src="${cap.img}" alt="${cap.title}" onerror="handleImgError(this, '${cap.title}')" />
         <div class="capsule-body">
           <div class="capsule-swatches">
-            ${cap.colors.map((hex) => <span class="mini-dot" style="background:${hex}"></span>).join("")}
+            ${cap.colors.map((hex) => `<span class="mini-dot" style="background:${hex}"></span>`).join("")}
           </div>
           <h3>${cap.title}</h3>
           <p>${cap.desc}</p>
@@ -716,7 +716,7 @@ function renderColorimetryWorkspace() {
 
       <h3 style="margin-top: 1.5rem; font-size: 1.25rem;">Prendas & Combinaciones Ideales</h3>
       <ul class="garment-advice-list">
-        ${data.garments.map((tip) => <li>${tip}</li>).join("")}
+        ${data.garments.map((tip) => `<li>${tip}</li>`).join("")}
       </ul>
 
       <div class="avoid-box">
@@ -748,7 +748,7 @@ function renderColorimetryWorkspace() {
     el.addEventListener("click", () => {
       const hex = el.dataset.copyHex;
       navigator.clipboard?.writeText(hex);
-      showToast(Código ${hex} copiado al portapapeles);
+      showToast(`Código ${hex} copiado al portapapeles`);
     });
   });
 }
@@ -788,7 +788,7 @@ function setupWardrobe() {
     renderWardrobeGrid();
     form.reset();
     form.classList.add("hidden");
-    showToast("${name}" añadida a tu armario);
+    showToast(`"${name}" añadida a tu armario`);
   });
 
   // Filtros de inventario
@@ -818,7 +818,7 @@ function renderWardrobeGrid() {
       : state.wardrobe.filter((item) => item.category === state.wardrobeFilter);
 
   if (filtered.length === 0) {
-    grid.innerHTML = <p style="color: var(--text-muted);">No hay prendas en esta categoría todavía.</p>;
+    grid.innerHTML = `<p style="color: var(--text-muted);">No hay prendas en esta categoría todavía.</p>`;
     return;
   }
 
@@ -890,7 +890,7 @@ function generateSmartOutfit() {
   const finalAcc = accessories.length ? accessories : state.wardrobe.filter((g) => g.category === "accesorio");
 
   if (!finalTops.length || !finalBottoms.length) {
-    stage.innerHTML = <p style="color: var(--text-muted);">Añade al menos una prenda superior y una inferior para generar combinaciones.</p>;
+    stage.innerHTML = `<p style="color: var(--text-muted);">Añade al menos una prenda superior y una inferior para generar combinaciones.</p>`;
     return;
   }
 
@@ -928,7 +928,7 @@ function generateSmartOutfit() {
 
   state.currentOutfit = {
     id: "out_" + Date.now(),
-    title: ${chosenTop.name} + ${chosenBottom.name},
+    title: `${chosenTop.name} + ${chosenBottom.name}`,
     pieces: pieces.map((p) => p.item)
   };
 
@@ -969,8 +969,8 @@ function generateSmartOutfit() {
       <span>
         <strong>Consejo de estilista:</strong> ${
           isHarmonic
-            ? La unión de ${topColorName.toLowerCase()} y ${bottomColorName.toLowerCase()} mantiene un equilibrio visual limpio. Añade textura mediante el calzado o el accesorio.
-            : Para integrar mejor ambos tonos, repite el color del calzado en un accesorio sutil.
+            ? `La unión de ${topColorName.toLowerCase()} y ${bottomColorName.toLowerCase()} mantiene un equilibrio visual limpio. Añade textura mediante el calzado o el accesorio.`
+            : "Para integrar mejor ambos tonos, repite el color del calzado en un accesorio sutil."
         }
       </span>
       <button class="btn-secondary" id="save-current-outfit-btn">Guardar Outfit</button>
@@ -1008,7 +1008,7 @@ function renderSavedOutfits() {
           ${outfit.pieces
             .map(
               (p) =>
-                <img src="${p.img}" alt="${p.name}" title="${p.name}" onerror="handleImgError(this, '${p.name}')" />
+                `<img src="${p.img}" alt="${p.name}" title="${p.name}" onerror="handleImgError(this, '${p.name}')" />`
             )
             .join("")}
         </div>
