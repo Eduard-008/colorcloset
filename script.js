@@ -1,4 +1,3 @@
-// Imagen de respaldo local (nunca falla por red ni bloqueos)
 const FALLBACK_IMG =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(`
@@ -26,12 +25,12 @@ const colorPalettes = {
     looks: [
       {
         titulo: "Look Contraste Alto",
-        desc: "Conjunto estructurado con contraste marcado y presencia limpia.",
+        desc: "Pantalón sastre negro con blazer blanco brillante y top azul zafiro.",
         img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=80"
       },
       {
         titulo: "Monocromático Intenso",
-        desc: "Sastrería en tonos profundos con cortes definidos y elegantes.",
+        desc: "Traje completo en azul noche con camisa blanca de cuello marcado.",
         img: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80"
       }
     ]
@@ -48,8 +47,8 @@ const colorPalettes = {
     ],
     looks: [
       {
-        titulo: "Casual Suave",
-        desc: "Prendas ligeras y tonos relajados ideales para el día a día.",
+        titulo: "Casual Pastel",
+        desc: "Suéter tejido lavanda con jeans celestes desgastados y zapatillas blancas.",
         img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=600&q=80"
       }
     ]
@@ -67,7 +66,7 @@ const colorPalettes = {
     looks: [
       {
         titulo: "Estilo Tierra Cálido",
-        desc: "Capas en tonos tierra y texturas naturales con carácter.",
+        desc: "Trench coat camel sobre suéter terracota y pantalón oliva oscuro.",
         img: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=600&q=80"
       }
     ]
@@ -85,7 +84,7 @@ const colorPalettes = {
     looks: [
       {
         titulo: "Vibrante de Día",
-        desc: "Conjunto luminoso y fresco con líneas limpias para exteriores.",
+        desc: "Vestido midi coral combinado con accesorios de yute y chaqueta denim clara.",
         img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80"
       }
     ]
@@ -93,38 +92,36 @@ const colorPalettes = {
 };
 
 // --- PRENDAS POR DEFECTO PARA EL ARMARIO ---
-const defaultCloset = [
+let closet = JSON.parse(localStorage.getItem("closet_items")) || [
   {
     id: 1,
-    name: "Camisa Lino Arena",
+    name: "Camisa Blanca Lino",
     category: "superior",
-    color: "#e2d5c1",
-    img: "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=500&q=80"
+    color: "#ffffff",
+    img: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=500&q=80"
   },
   {
     id: 2,
-    name: "Pantalón Estilo Urbano",
+    name: "Pantalón Chino Beige",
     category: "inferior",
-    color: "#3f4e3a",
-    img: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=500&q=80"
+    color: "#d2b48c",
+    img: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=500&q=80"
   },
   {
     id: 3,
-    name: "Conjunto Clásico Oscuro",
-    category: "superior",
-    color: "#111827",
-    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=500&q=80"
+    name: "Zapatillas Blancas",
+    category: "calzado",
+    color: "#ffffff",
+    img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=500&q=80"
   },
   {
     id: 4,
-    name: "Look Casual Diario",
-    category: "calzado",
-    color: "#f8fafc",
-    img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=500&q=80"
+    name: "Chaqueta Cuero Negra",
+    category: "superior",
+    color: "#000000",
+    img: "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=500&q=80"
   }
 ];
-
-let closet = JSON.parse(localStorage.getItem("closet_items")) || defaultCloset;
 
 // --- GESTIÓN DE NAVEGACIÓN ENTRE PESTAÑAS ---
 const navButtons = document.querySelectorAll(".nav-btn");
@@ -170,7 +167,7 @@ function renderColorimetry(seasonKey) {
     .map(
       (l) => `
       <div class="look-card">
-        <img src="${l.img}" alt="${l.titulo}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
+        <img src="${l.img}" alt="${l.titulo}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
         <h4>${l.titulo}</h4>
         <p style="font-size: 0.85rem; color: #6b7280; margin-top: 0.3rem;">${l.desc}</p>
       </div>
@@ -202,7 +199,7 @@ function renderCloset(filter = "todos") {
     .map(
       (item) => `
       <div class="cloth-card">
-        <img class="cloth-img" src="${item.img || FALLBACK_IMG}" alt="${item.name}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
+        <img class="cloth-img" src="${item.img || FALLBACK_IMG}" alt="${item.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
         <strong>${item.name}</strong>
         <span style="font-size:0.8rem; text-transform:capitalize; color:#6b7280;">
           <span class="cloth-color-tag" style="background-color: ${item.color};"></span> ${item.category}
@@ -226,7 +223,7 @@ clothForm.addEventListener("submit", (e) => {
     name,
     category,
     color,
-    img: img || FALLBACK_IMG
+    img: img || "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=500&q=80"
   };
 
   closet.push(newCloth);
@@ -273,14 +270,14 @@ generateOutfitBtn.addEventListener("click", () => {
   outfitDisplay.innerHTML = `
     <div class="cloth-card">
       <small style="color:#d97706; font-weight:700;">PARTE SUPERIOR</small>
-      <img class="cloth-img" src="${randomTop.img || FALLBACK_IMG}" alt="${randomTop.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
+      <img class="cloth-img" src="${randomTop.img}" alt="${randomTop.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
       <strong>${randomTop.name}</strong>
       <span style="font-size:0.8rem;"><span class="cloth-color-tag" style="background:${randomTop.color}"></span> Color base</span>
     </div>
 
     <div class="cloth-card">
       <small style="color:#d97706; font-weight:700;">PARTE INFERIOR</small>
-      <img class="cloth-img" src="${randomBottom.img || FALLBACK_IMG}" alt="${randomBottom.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
+      <img class="cloth-img" src="${randomBottom.img}" alt="${randomBottom.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
       <strong>${randomBottom.name}</strong>
       <span style="font-size:0.8rem;"><span class="cloth-color-tag" style="background:${randomBottom.color}"></span> Color base</span>
     </div>
@@ -290,7 +287,7 @@ generateOutfitBtn.addEventListener("click", () => {
         ? `
       <div class="cloth-card">
         <small style="color:#d97706; font-weight:700;">CALZADO</small>
-        <img class="cloth-img" src="${randomShoe.img || FALLBACK_IMG}" alt="${randomShoe.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
+        <img class="cloth-img" src="${randomShoe.img}" alt="${randomShoe.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';" />
         <strong>${randomShoe.name}</strong>
         <span style="font-size:0.8rem;"><span class="cloth-color-tag" style="background:${randomShoe.color}"></span> Color base</span>
       </div>`
